@@ -1,0 +1,8 @@
+# No required third-party dependencies.
+# The whole project runs on the Python 3.10+ standard library
+# (sqlite3 with JSON1, hashlib, struct, heapq, urllib).
+#
+# Optional swap-ins for real semantic embeddings (see README "Swapping in a
+# real embedding model"); uncomment only if you opt in:
+# voyageai>=0.3            # official client, or keep the stdlib HTTP client
+# sentence-transformers    # for a local neural embedder
