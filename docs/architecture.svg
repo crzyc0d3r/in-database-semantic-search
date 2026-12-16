@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="827" height="1430" viewBox="0 0 827 1430" role="img" aria-labelledby="title description">
+  <title id="title">Semantic search inside a database · Architecture and data flow</title>
+  <desc id="description">insert_one / update_one / delete_one → movies JSON documents. movies JSON documents → AFTER INSERT / UPDATE / DELETE triggers (row changed). AFTER INSERT / UPDATE / DELETE triggers → autoembed_pack() embedding model registered as an in-database SQL function (embed indexed field). autoembed_pack() embedding model registered as an in-database SQL function → _vec_autoembed_index float32 vectors + binary sketches (packed vector). _search_indexes catalog definition - model - status → AFTER INSERT / UPDATE / DELETE triggers (declares path + model). aggregate([$vectorSearch, $project]) query = plain English → stage 1: ANN candidates Hamming over sketches (numCandidates). stage 1: ANN candidates Hamming over sketches (numCandidates) → stage 2: exact cosine re-scoring (limit). _vec_autoembed_index float32 vectors + binary sketches → stage 1: ANN candidates Hamming over sketches (numCandidates). autoembed_pack() embedding model registered as an in-database SQL function → stage 1: ANN candidates Hamming over sketches (numCandidates) (embed query text). stage 2: exact cosine re-scoring (limit) → ranked documents + vectorSearchScore.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-file" class="glyph"><path d="M4 10h16l5 6h19v25H4ZM4 22h40M12 31h13"/></g>
+    <g id="i-grid" class="glyph"><rect x="5" y="5" width="38" height="38" rx="5"/><path d="M5 17h38M5 30h38M18 5v38m13-38v38"/></g>
+    <g id="i-loop" class="glyph"><path d="M5 20a19 19 0 0 1 35-7l2 4m0-12v12H30m13 11a19 19 0 0 1-35 7l-2-4m0 12V31h12"/></g>
+    <g id="i-rank" class="glyph"><path d="M6 9h36M6 24h26M6 39h15" stroke-width="6"/></g>
+    <g id="i-scale" class="glyph"><path d="M24 5v36m-10 1h20M6 12h36M10 12 2 29q8 10 16 0Zm28 0-8 17q8 10 16 0ZM2 29h16m12 0h16"/></g>
+    <g id="i-search" class="glyph"><circle cx="20" cy="20" r="15"/><path d="M31 31l13 13M13 21l4 4 10-11"/></g>
+    <g id="i-shield" class="glyph"><path d="M24 3 6 10v10q0 15 18 25 18-10 18-25V10zM15 23l6 6 12-13"/></g>
+  </defs>
+  <rect x="1" y="1" width="825" height="1428" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="8" y="206" width="595" height="794.99" rx="17"/>
+    <rect class="panel" x="96" y="8" width="671" height="181" rx="17"/>
+    <g class="gray"><path d="M240.7,157.83 C221.56,186.09 195.09,225.15 174.24,255.93" class="edge-bg"/><path d="M240.7,157.83 C221.56,186.09 195.09,225.15 174.24,255.93" class="edge"/><polygon class="arrow" points="177.23,257.95 168.47,264.45 171.26,253.9"/></g>
+    <g class="gray"><path d="M163.15,344.34 C178.74,368.97 201.03,401.15 225,425.99 229.48,430.64 234.28,435.22 239.25,439.68" class="edge-bg"/><path d="M163.15,344.34 C178.74,368.97 201.03,401.15 225,425.99 229.48,430.64 234.28,435.22 239.25,439.68" class="edge"/><polygon class="arrow" points="241.24,436.64 246.68,446.1 236.52,442.09"/></g>
+    <g class="gray"><path d="M319,548.31 C319,574.77 319,608.22 319,638.85" class="edge-bg"/><path d="M319,548.31 C319,574.77 319,608.22 319,638.85" class="edge"/><polygon class="arrow" points="322.61,638.46 319,648.76 315.4,638.46"/></g>
+    <g class="gray"><path d="M280.27,798.44 C276.64,805.98 273.15,813.6 270,820.99 263.59,836.06 257.51,852.65 252.2,868.26" class="edge-bg"/><path d="M280.27,798.44 C276.64,805.98 273.15,813.6 270,820.99 263.59,836.06 257.51,852.65 252.2,868.26" class="edge"/><polygon class="arrow" points="255.65,869.29 248.98,877.92 248.81,867.01"/></g>
+    <g class="violet"><path d="M409.94,344.17 C394.42,370.35 373.29,405.97 355.3,436.3" class="edge-bg"/><path d="M409.94,344.17 C394.42,370.35 373.29,405.97 355.3,436.3" class="edge dash"/><polygon class="arrow" points="358.43,438.09 350.07,445.11 352.23,434.41"/></g>
+    <g class="gray"><path d="M612.33,169.14 C623.89,205.95 637,258.01 637,304.99 637,304.99 637,304.99 637,932.49 637,965.38 631.88,977.36 609,1000.99 600.44,1009.84 590.73,1017.79 580.36,1024.92" class="edge-bg"/><path d="M612.33,169.14 C623.89,205.95 637,258.01 637,304.99 637,304.99 637,304.99 637,932.49 637,965.38 631.88,977.36 609,1000.99 600.44,1009.84 590.73,1017.79 580.36,1024.92" class="edge"/><polygon class="arrow" points="582.33,1027.94 571.71,1030.49 578.42,1021.88"/></g>
+    <g class="gray"><path d="M429,1132.46 C429,1143 429,1154.17 429,1164.79" class="edge-bg"/><path d="M429,1132.46 C429,1143 429,1154.17 429,1164.79" class="edge"/><polygon class="arrow" points="432.61,1164.6 429,1174.9 425.4,1164.6"/></g>
+    <g class="gray"><path d="M297.45,981.49 C315.46,995.18 335.19,1010.18 353.76,1024.3" class="edge-bg"/><path d="M297.45,981.49 C315.46,995.18 335.19,1010.18 353.76,1024.3" class="edge"/><polygon class="arrow" points="355.7,1021.24 361.71,1030.34 351.33,1026.98"/></g>
+    <g class="gray"><path d="M398,798.37 C403.04,805.59 407.49,813.16 411,820.99 439.11,883.87 440.2,963.86 436.43,1018.51" class="edge-bg"/><path d="M398,798.37 C403.04,805.59 407.49,813.16 411,820.99 439.11,883.87 440.2,963.86 436.43,1018.51" class="edge"/><polygon class="arrow" points="440.04,1018.62 435.64,1028.6 432.85,1018.05"/></g>
+    <g class="gray"><path d="M429,1255.29 C429,1265.52 429,1276.8 429,1287.68" class="edge-bg"/><path d="M429,1255.29 C429,1265.52 429,1276.8 429,1287.68" class="edge"/><polygon class="arrow" points="432.61,1287.39 429,1297.69 425.4,1287.39"/></g>
+    <rect fill="var(--cluster)" x="346" y="12" width="171" height="34" rx="8"/><text x="431.5" y="34.6" class="head">Application code</text>
+    <rect fill="var(--cluster)" x="184.5" y="210" width="242" height="34" rx="8"/><text x="305.5" y="232.6" class="head">SQLite database (one file)</text>
+    <g class="ink"><rect class="node" x="116.5" y="81.5" width="299" height="76" rx="14"/><circle class="well" cx="147.5" cy="119.5" r="20"/><use xlink:href="#i-loop" transform="translate(134.3,106.3) scale(.55)"/><text x="287" y="114" class="main">insert_one / update_one /</text><text x="287" y="137" class="main">delete_one</text></g>
+    <g class="ink"><rect class="node" x="442.5" y="70" width="305" height="99" rx="14"/><circle class="well" cx="473.5" cy="119.5" r="20"/><use xlink:href="#i-shield" transform="translate(460.3,106.3) scale(.55)"/><text x="616" y="102.5" class="main">aggregate([$vectorSearch,</text><text x="616" y="125.5" class="main">$project])</text><text x="616" y="148.5" class="sub">query = plain English</text></g>
+    <g class="blue"><rect class="node" x="28" y="268" width="226" height="76" rx="14"/><circle class="well" cx="59" cy="306" r="20"/><use xlink:href="#i-file" transform="translate(45.8,292.8) scale(.55)"/><text x="162" y="300.5" class="main">movies</text><text x="162" y="323.5" class="sub">JSON documents</text></g>
+    <g class="violet"><rect class="node" x="168" y="448.99" width="302" height="99" rx="14"/><circle class="well" cx="199" cy="498.49" r="20"/><use xlink:href="#i-loop" transform="translate(185.8,485.29) scale(.55)"/><text x="340" y="481.49" class="main">AFTER INSERT / UPDATE /</text><text x="340" y="504.49" class="main">DELETE</text><text x="340" y="527.49" class="sub">triggers</text></g>
+    <g class="green"><rect class="node" x="185" y="652.99" width="268" height="145" rx="14"/><circle class="well" cx="216" cy="725.49" r="20"/><use xlink:href="#i-db" transform="translate(202.8,712.29) scale(.55)"/><text x="340" y="685.49" class="main">autoembed_pack()</text><text x="340" y="708.49" class="sub">embedding model</text><text x="340" y="731.49" class="sub">registered</text><text x="340" y="754.49" class="sub">as an in-database SQL</text><text x="340" y="777.49" class="sub">function</text></g>
+    <g class="green"><rect class="node" x="91" y="881.99" width="284" height="99" rx="14"/><circle class="well" cx="122" cy="931.49" r="20"/><use xlink:href="#i-grid" transform="translate(108.8,918.29) scale(.55)"/><text x="254" y="914.49" class="main">_vec_autoembed_index</text><text x="254" y="937.49" class="sub">float32 vectors + binary</text><text x="254" y="960.49" class="sub">sketches</text></g>
+    <g class="ink"><rect class="node" x="280.5" y="268" width="303" height="76" rx="14"/><circle class="well" cx="311.5" cy="306" r="20"/><use xlink:href="#i-search" transform="translate(298.3,292.8) scale(.55)"/><text x="453" y="300.5" class="main">_search_indexes catalog</text><text x="453" y="323.5" class="sub">definition - model - status</text></g>
+    <g class="green"><rect class="node" x="285.5" y="1032.99" width="287" height="99" rx="14"/><circle class="well" cx="316.5" cy="1082.49" r="20"/><use xlink:href="#i-rank" transform="translate(303.3,1069.29) scale(.55)"/><text x="450" y="1065.49" class="main">stage 1: ANN candidates</text><text x="450" y="1088.49" class="sub">Hamming over sketches</text><text x="450" y="1111.49" class="sub">(numCandidates)</text></g>
+    <g class="green"><rect class="node" x="301.5" y="1179" width="255" height="76" rx="14"/><circle class="well" cx="332.5" cy="1217" r="20"/><use xlink:href="#i-scale" transform="translate(319.3,1203.8) scale(.55)"/><text x="450" y="1211.5" class="main">stage 2: exact cosine</text><text x="450" y="1234.5" class="main">re-scoring (limit)</text></g>
+    <g class="ink"><rect class="node" x="300.5" y="1302" width="257" height="76" rx="14"/><circle class="well" cx="331.5" cy="1340" r="20"/><use xlink:href="#i-search" transform="translate(318.3,1326.8) scale(.55)"/><text x="450" y="1334.5" class="main">ranked documents +</text><text x="450" y="1357.5" class="main">vectorSearchScore</text></g>
+    <g class="gray"><rect class="pill" x="229" y="381.49" width="123" height="30" rx="10"/><text x="290.5" y="402.09" class="badge">row changed</text></g>
+    <g class="gray"><rect class="pill" x="323" y="574.99" width="142" height="51" rx="10"/><text x="394" y="595.59" class="badge">embed indexed</text><text x="394" y="616.59" class="badge">field</text></g>
+    <g class="gray"><rect class="pill" x="274" y="824.99" width="131" height="30" rx="10"/><text x="339.5" y="845.59" class="badge">packed vector</text></g>
+    <g class="violet"><rect class="pill" x="399.45" y="370.99" width="142" height="51" rx="10"/><text x="470.45" y="391.59" class="badge">declares path +</text><text x="470.45" y="412.59" class="badge">model</text></g>
+    <g class="gray"><rect class="pill" x="442" y="916.49" width="159" height="30" rx="10"/><text x="521.5" y="937.09" class="badge">embed query text</text></g>
+  </g>
+</svg>
