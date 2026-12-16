@@ -1,9 +1,11 @@
-# in-database-semantic-search
+# Semantic search inside a database
 
 Semantic search **inside your database, without an embedding pipeline** — a fully
 local, offline recreation of the *automated embedding* pattern from
 [MongoDB Atlas Vector Search](https://www.mongodb.com/docs/atlas/atlas-vector-search/automated-embedding/),
 rebuilt on SQLite so you can run the whole idea on your laptop in seconds.
+
+[Run the project](#quickstart) · [Code map](#code-map)
 
 Type a plain-English query against a collection of movie plots and get back
 semantically relevant results — without writing a single line of embedding code
@@ -90,33 +92,7 @@ local path: `AUTOEMBED_DB_PATH=/tmp/sample_mflix.db python demo.py`.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    subgraph APP["Application code"]
-        W["insert_one / update_one / delete_one"]
-        Q["aggregate([$vectorSearch, $project])<br/>query = plain English"]
-    end
-
-    subgraph DB["SQLite database (one file)"]
-        M["movies<br/>JSON documents"]
-        T["AFTER INSERT / UPDATE / DELETE<br/>triggers"]
-        F["autoembed_pack()<br/>embedding model registered<br/>as an in-database SQL function"]
-        V["_vec_autoembed_index<br/>float32 vectors + binary sketches"]
-        C["_search_indexes catalog<br/>definition - model - status"]
-    end
-
-    W --> M
-    M -- "row changed" --> T
-    T -- "embed indexed field" --> F
-    F -- "packed vector" --> V
-    C -. "declares path + model" .-> T
-
-    Q --> S1["stage 1: ANN candidates<br/>Hamming over sketches (numCandidates)"]
-    S1 --> S2["stage 2: exact cosine re-scoring (limit)"]
-    V --> S1
-    F -- "embed query text" --> S1
-    S2 --> R["ranked documents + vectorSearchScore"]
-```
+![Semantic search inside a database · Architecture and data flow](docs/architecture.svg)
 
 The write path never leaves the database: the triggers call the embedding
 model *as a SQL function*, so documents and vectors cannot drift apart. The
@@ -126,17 +102,17 @@ read path embeds the query string with the same model the index declared.
 
 | File                        | Responsibility                                                                 |
 | --------------------------- | ------------------------------------------------------------------------------ |
-| `demo.py`                   | Main entry point: ingest → create index → query → live insert/update demo      |
-| `query.py`                  | CLI for ad-hoc plain-English queries against the built database                |
-| `autoembed/__init__.py`     | Package exports (`SearchDatabase`, `create_search_index`, `aggregate`, ...)    |
-| `autoembed/config.py`       | Env vars / `.env` loading, offline defaults (`AUTOEMBED_MODEL`, `AUTOEMBED_DB_PATH`) |
-| `autoembed/database.py`     | JSON-document collections on SQLite; registers the embedder as an in-database SQL function |
-| `autoembed/index.py`        | Automated-embedding index: definition parsing, catalog, triggers, backfill, `PENDING→ACTIVE` |
-| `autoembed/search.py`       | `$vectorSearch` stage (ANN/ENN, validation) and the `[$vectorSearch, $project]` pipeline runner |
-| `autoembed/embedders.py`    | Model registry: deterministic local hashing embedder + hosted-model swap-in point |
-| `autoembed/vectors.py`      | Vector BLOB packing, binary sketches, Hamming distance, cosine, score mapping  |
-| `autoembed/sample_data.py`  | 48 bundled `sample_mflix`-style movie documents (`title`, `year`, `genres`, `plot`) |
-| `.env.example`              | Placeholder environment variables (offline defaults, optional hosted-model key) |
+| [`demo.py`](demo.py)                   | Main entry point: ingest → create index → query → live insert/update demo      |
+| [`query.py`](query.py)                  | CLI for ad-hoc plain-English queries against the built database                |
+| [`autoembed/__init__.py`](autoembed/__init__.py)     | Package exports (`SearchDatabase`, `create_search_index`, `aggregate`, ...)    |
+| [`autoembed/config.py`](autoembed/config.py)       | Env vars / `.env` loading, offline defaults (`AUTOEMBED_MODEL`, `AUTOEMBED_DB_PATH`) |
+| [`autoembed/database.py`](autoembed/database.py)     | JSON-document collections on SQLite; registers the embedder as an in-database SQL function |
+| [`autoembed/index.py`](autoembed/index.py)        | Automated-embedding index: definition parsing, catalog, triggers, backfill, `PENDING→ACTIVE` |
+| [`autoembed/search.py`](autoembed/search.py)       | `$vectorSearch` stage (ANN/ENN, validation) and the `[$vectorSearch, $project]` pipeline runner |
+| [`autoembed/embedders.py`](autoembed/embedders.py)    | Model registry: deterministic local hashing embedder + hosted-model swap-in point |
+| [`autoembed/vectors.py`](autoembed/vectors.py)      | Vector BLOB packing, binary sketches, Hamming distance, cosine, score mapping  |
+| [`autoembed/sample_data.py`](autoembed/sample_data.py)  | 48 bundled `sample_mflix`-style movie documents (`title`, `year`, `genres`, `plot`) |
+| [`.env.example`](.env.example)              | Placeholder environment variables (offline defaults, optional hosted-model key) |
 
 ## Swapping in a real embedding model
 
