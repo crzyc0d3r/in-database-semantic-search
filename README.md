@@ -68,7 +68,7 @@ same lifecycle — as a standalone offline project:
 | Server-side Voyage AI embedding           | Embedder registered as an **in-database SQL function**, invoked by AFTER INSERT/UPDATE/DELETE **triggers** |
 | `$vectorSearch` with a text `query`       | `vector_search()` / `aggregate()` stage, same field names |
 | `numCandidates` (ANN) / `exact` (ENN)     | Binary-sketch Hamming prefilter, then exact cosine re-scoring |
-| `vectorSearchScore`                       | `(1 + cosine) / 2`, projected via `{"$meta": "vectorSearchScore"}` |
+| `vectorSearchScore`                       | $`(1+c)/2`$ for cosine similarity $`c`$, projected via `{"$meta": "vectorSearchScore"}` |
 | `sample_mflix.movies` (~21k plots)        | 48 bundled movie documents with the same shape           |
 
 ## Quickstart
